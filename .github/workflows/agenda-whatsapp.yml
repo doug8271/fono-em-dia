@@ -1,0 +1,47 @@
+name: Agenda do dia no WhatsApp
+
+# Todo dia às 06:30 de Brasília (09:30 UTC). O GitHub pode atrasar alguns minutos.
+# Dias sem atendimento não geram mensagem.
+on:
+  schedule:
+    - cron: '30 9 * * *'
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'teste = só mostra · forcar = envia agora · normal = envia se ainda não saiu hoje'
+        type: choice
+        options: [teste, forcar, normal]
+        default: teste
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agenda-whatsapp
+  cancel-in-progress: false
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TZ: America/Sao_Paulo
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      MODO: ${{ inputs.modo }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: env.FIREBASE_SERVICE_ACCOUNT != ''
+        run: npm install --no-save --no-audit --no-fund firebase-admin@12
+      - if: env.FIREBASE_SERVICE_ACCOUNT == ''
+        run: echo "Envio automático ainda não configurado (falta o segredo FIREBASE_SERVICE_ACCOUNT). Nada a fazer."
+      - if: env.FIREBASE_SERVICE_ACCOUNT != ''
+        name: Enviar agenda do dia
+        run: |
+          case "$MODO" in
+            teste)  node scripts/enviar-agenda.mjs --dry ;;
+            forcar) node scripts/enviar-agenda.mjs --force ;;
+            *)      node scripts/enviar-agenda.mjs ;;
+          esac

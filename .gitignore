@@ -1,0 +1,8 @@
+node_modules/
+.claude/
+*.log
+# chaves e cópias de segurança nunca vão para o repositório (dados de pacientes!)
+*service-account*.json
+*firebase-adminsdk*.json
+fono-em-dia-*.json
+Livro_Registros_*.json

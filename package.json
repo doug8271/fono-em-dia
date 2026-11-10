@@ -1,0 +1,10 @@
+{
+  "name": "fono-em-dia",
+  "private": true,
+  "type": "module",
+  "description": "Agenda, pacientes, financeiro e planejamento terapêutico para fonoaudiologia.",
+  "scripts": {
+    "start": "python -m http.server 5173",
+    "agenda:teste": "node scripts/enviar-agenda.mjs --dry"
+  }
+}
